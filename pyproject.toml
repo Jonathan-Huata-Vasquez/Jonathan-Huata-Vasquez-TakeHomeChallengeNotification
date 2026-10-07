@@ -1,0 +1,90 @@
+[project]
+name = "takehomechallege-moderno"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.142.2",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "import-linter>=2.15",
+    "mypy>=2.4.0",
+    "pytest>=9.1.1",
+    "ruff>=0.16.10",
+]
+
+[tool.mypy]
+python_version = "3.13"     #Chequea contra la sintaxis y librería estándar de 3.13
+files = ["app", "tests"]    #Qué analizar si corrés mypy sin argumentos
+strict = true   #Activa de golpe todas las comprobaciones estrictas: exige anotar parámetros y retornos, prohíbe Any implícito, etc. Es lo que usan ivan-borovets y bodaue
+plugins = ["pydantic.mypy"] #Hace que mypy entienda los modelos de pydantic (constructores, campos)
+warn_unreachable = true #Hace que mypy avise cuando una parte del código nunca puede ejecutarse según los tipos
+pretty = true # ves la línea de código con una flecha ^ marcando el punto exacto, y el mensaje se parte para que no se corte en pantallas angostas. No cambia qué errores se detectan.
+show_error_codes = true #Agrega al final de cada error un código entre corchetes, como [return-value] o [no-untyped-def]
+
+[tool.pydantic-mypy] #afectan a los modelos de pydantic
+init_forbid_extra = true #Prohíbe pasar argumentos que el modelo no declara.
+init_typed = true #Exige que los argumentos del constructor tengan exactamente el tipo declarado.
+warn_required_dynamic_aliases = true #Avisa cuando un campo obligatorio tiene un alias calculado y no un texto fijo.
+
+
+[tool.ruff]
+line-length = 100 #Largo máximo de línea al formatear.
+target-version = "py313" #Le dice a ruff qué sintaxis puede asumir. Con 3.13 sabe que X | None y list[int] son válidos, y puede sugerirlos
+
+[tool.ruff.lint]
+select = [
+    "E",     # estilo (pycodestyle): `== None`, `except:` sin tipo
+    "F",     # errores reales (pyflakes): imports sin usar, variables sin usar, nombres no definidos
+    "I",     # orden de imports (isort): estándar -> terceros -> código propio
+    "UP",    # modernizar sintaxis (pyupgrade): `Optional[int]` -> `int | None`, `List` -> `list`
+    "B",     # bugs probables (bugbear): valores por defecto mutables, `raise` sin `from`
+    "INP",   # carpeta con código sin `__init__.py`
+    "SIM",   # simplificaciones: `if c: return True else: return False` -> `return c`
+    "C4",    # comprensiones innecesarias: `list([...])`, `any([...])`
+    "RUF",   # reglas propias de ruff: listas mutables como atributo de clase
+    "ASYNC", # bloqueos dentro de `async def`: `time.sleep`, `httpx.get`, `open`
+]
+
+#ignore = [
+ #   "B008",  # FastAPI usa `Depends()` como valor por defecto: sería un falso positivo constante
+#]
+
+[tool.importlinter]
+root_package = "app"              # el paquete raíz que se analiza
+include_external_packages = true  # necesario para poder prohibir librerías externas (fastapi, etc.)
+
+# Contrato 1: la regla de dependencia. Cada capa solo puede importar las de abajo.
+[[tool.importlinter.contracts]]
+name = "Dependency rule between layers" #Regla de dependencia entre capas
+type = "layers"
+layers = [
+    "app.main",                      # arriba de todo: compone la app, conoce a todos
+    "app.api | app.infrastructure",  # mismo nivel y NO se importan entre sí (el | los separa)
+    "app.application",               # casos de uso
+    "app.domain",                    # abajo del todo: no importa a nadie
+]
+
+# Contrato 2: el núcleo (negocio + casos de uso) no depende de frameworks.
+[[tool.importlinter.contracts]]
+name = "Core is framework-free"
+type = "forbidden"
+source_modules = ["app.domain", "app.application"]
+forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy"]
+
+# Contrato 3: CQRS. El lado de escritura y el de lectura no se conocen.
+[[tool.importlinter.contracts]]
+name = "CQRS: commands and queries are independent"
+type = "independence"
+modules = ["app.application.commands", "app.application.queries"]
+
+# Contrato 4: CQRS nivel 2. Las lecturas no pasan por la entidad de dominio.
+[[tool.importlinter.contracts]]
+name = "CQRS level 2: queries do not use the domain"
+type = "forbidden"
+source_modules = ["app.application.queries"]
+forbidden_modules = ["app.domain"]
