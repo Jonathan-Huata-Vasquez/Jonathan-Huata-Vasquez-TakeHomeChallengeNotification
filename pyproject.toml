@@ -88,3 +88,12 @@ name = "CQRS level 2: queries do not use the domain"
 type = "forbidden"
 source_modules = ["app.application.queries"]
 forbidden_modules = ["app.domain"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"] #pytest busca tests solo en tests/.
+pythonpath = ["."] #permite hacer from app... desde los tests.
+addopts = [
+    "--import-mode=importlib", # los tests no necesitan __init__.py en las carpetas.
+    "--strict-markers", # un marcador mal escrito da error en vez de ignorarse. 
+    "-ra" # muestra al final un resumen de lo que se saltó o falló.
+    ]
