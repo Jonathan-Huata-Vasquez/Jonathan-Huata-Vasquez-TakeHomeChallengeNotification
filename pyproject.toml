@@ -5,7 +5,11 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.20.0",
+    "asyncpg>=0.32.0",
     "fastapi[standard]>=0.142.2",
+    "pydantic-settings>=2.15.0",
+    "sqlalchemy>=2.0,<2.1",
 ]
 
 [dependency-groups]
@@ -97,3 +101,6 @@ addopts = [
     "--strict-markers", # un marcador mal escrito da error en vez de ignorarse. 
     "-ra" # muestra al final un resumen de lo que se saltó o falló.
     ]
+
+[tool.fastapi]
+entrypoint="app.main.asgi:app"
