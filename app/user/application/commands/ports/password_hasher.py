@@ -1,3 +1,9 @@
-#from abc import ABC
+from abc import ABC, abstractmethod
 
-#class PasswordHasher(ABC):
+
+class PasswordHasher(ABC):
+    @abstractmethod
+    async def hash(self, password: str) -> str: ...
+
+    @abstractmethod
+    async def verify(self, password: str, password_hash: str) -> bool: ...

@@ -19,5 +19,3 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Notifications API", debug=False, lifespan=lifespan)
     app.include_router(health_router)
     return app
-
-
