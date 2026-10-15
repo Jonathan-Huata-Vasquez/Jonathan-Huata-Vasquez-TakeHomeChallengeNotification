@@ -1,5 +1,6 @@
 from typing import Any, Protocol
 
+
 class HandlerNotRegistered(Exception):
     pass
 

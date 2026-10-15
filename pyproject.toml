@@ -6,10 +6,12 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "alembic>=1.20.0",
+    "argon2-cffi>=25.1.0",
     "asyncpg>=0.32.0",
     "fastapi[standard]>=0.142.2",
     "pydantic-settings>=2.15.0",
     "sqlalchemy>=2.0,<2.1",
+    "uuid-utils>=1.0.0",
 ]
 
 [dependency-groups]
@@ -39,6 +41,7 @@ warn_required_dynamic_aliases = true #Avisa cuando un campo obligatorio tiene un
 [tool.ruff]
 line-length = 100 #Largo máximo de línea al formatear.
 target-version = "py313" #Le dice a ruff qué sintaxis puede asumir. Con 3.13 sabe que X | None y list[int] son válidos, y puede sugerirlos
+extend-exclude = ["migrations"]
 
 [tool.ruff.lint]
 select = [
@@ -54,6 +57,9 @@ select = [
     "ASYNC", # bloqueos dentro de `async def`: `time.sleep`, `httpx.get`, `open`
 ]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["INP001"]
+
 #ignore = [
  #   "B008",  # FastAPI usa `Depends()` como valor por defecto: sería un falso positivo constante
 #]
@@ -62,36 +68,33 @@ select = [
 root_package = "app"              # el paquete raíz que se analiza
 include_external_packages = true  # necesario para poder prohibir librerías externas (fastapi, etc.)
 
-# Contrato 1: la regla de dependencia. Cada capa solo puede importar las de abajo.
+# Contrato 1: la regla de dependencia dentro de cada módulo.
 [[tool.importlinter.contracts]]
-name = "Dependency rule between layers" #Regla de dependencia entre capas
+name = "Dependency rule between layers inside each module"
 type = "layers"
+containers = ["app.user"]     # sumar acá cada módulo nuevo
 layers = [
-    "app.main",                      # arriba de todo: compone la app, conoce a todos
-    "app.api | app.infrastructure",  # mismo nivel y NO se importan entre sí (el | los separa)
-    "app.application",               # casos de uso
-    "app.domain",                    # abajo del todo: no importa a nadie
+    "api | infrastructure",   # mismo nivel y NO se importan entre sí
+    "application",            # casos de uso
+    "(domain)",               # entre paréntesis = opcional (todavía no existe la carpeta)
 ]
 
-# Contrato 2: el núcleo (negocio + casos de uso) no depende de frameworks.
+# Contrato 2: main compone todo y nadie lo importa. shared no conoce a nadie.
+[[tool.importlinter.contracts]]
+name = "Composition root on top, shared at the bottom"
+type = "layers"
+layers = [
+    "app.main",
+    "app.user",
+    "app.shared",
+]
+
+# Contrato 3: el núcleo (casos de uso y dominio) no depende de frameworks.
 [[tool.importlinter.contracts]]
 name = "Core is framework-free"
 type = "forbidden"
-source_modules = ["app.domain", "app.application"]
+source_modules = ["app.user.application"]   # sumar app.user.domain cuando exista
 forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy"]
-
-# Contrato 3: CQRS. El lado de escritura y el de lectura no se conocen.
-[[tool.importlinter.contracts]]
-name = "CQRS: commands and queries are independent"
-type = "independence"
-modules = ["app.application.commands", "app.application.queries"]
-
-# Contrato 4: CQRS nivel 2. Las lecturas no pasan por la entidad de dominio.
-[[tool.importlinter.contracts]]
-name = "CQRS level 2: queries do not use the domain"
-type = "forbidden"
-source_modules = ["app.application.queries"]
-forbidden_modules = ["app.domain"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"] #pytest busca tests solo en tests/.
