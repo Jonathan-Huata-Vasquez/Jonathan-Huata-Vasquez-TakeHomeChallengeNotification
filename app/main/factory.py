@@ -4,7 +4,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.main.health import router as health_router
+from app.main.user_wiring import provide_register_user_handler
 from app.shared.database import engine
+from app.user.api.dependencies import get_register_user_handler
+from app.user.api.router import router as user_router
 
 
 @asynccontextmanager
@@ -18,4 +21,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     app = FastAPI(title="Notifications API", debug=False, lifespan=lifespan)
     app.include_router(health_router)
+    app.include_router(user_router)    
+    app.dependency_overrides[get_register_user_handler] = provide_register_user_handler
     return app

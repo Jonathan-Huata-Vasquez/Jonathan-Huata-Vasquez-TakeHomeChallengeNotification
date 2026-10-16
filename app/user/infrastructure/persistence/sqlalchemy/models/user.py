@@ -8,7 +8,7 @@ from uuid_utils.compat import uuid7
 from app.shared.database import Base
 
 
-class User(Base):
+class UserModel(Base):
     __tablename__ = "users"
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
