@@ -5,8 +5,8 @@ from pydantic import BaseModel, EmailStr, Field
 
 
 class RegisterUserRequest(BaseModel):
-    password: Annotated[str,Field(min_length=8)]
-    email: EmailStr 
+    password: Annotated[str, Field(min_length=8)]
+    email: EmailStr
 
 
 class UserResponse(BaseModel):
@@ -14,15 +14,11 @@ class UserResponse(BaseModel):
     email: str
 
 
+class LoginRequest(BaseModel):
+    password: Annotated[str, Field(min_length=8)]
+    email: str
 
 
-
-
-
-
-
-
-
-
-
-
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
