@@ -31,9 +31,9 @@ async def login(body: LoginRequest, handler: LoginUserHandlerDep) -> TokenRespon
         token = await handler.handle(cmd)
     except InvalidCredentialsError as exc:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, 
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid Credrantials",
-            headers={"WWW-Authenticate": "Bearer"}
+            headers={"WWW-Authenticate": "Bearer"},
         ) from exc
     response = TokenResponse(access_token=token)
     return response
