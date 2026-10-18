@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import Depends
 
-from app.shared.config import Settings, get_settings
+from app.shared.config import SettingsDep
 from app.shared.database import SessionDep
 from app.user.application.commands.login_user import LoginUserHandler
 from app.user.application.commands.ports.access_token_issuer import AccessTokenIssuer
@@ -31,7 +31,7 @@ def provide_password_hasher() -> PasswordHasher:
 
 
 def provide_access_token_issuer(
-    settings: Annotated[Settings, Depends(get_settings)],
+    settings: SettingsDep,
 ) -> AccessTokenIssuer:
     return JwtAccessTokenIssuer(
         secret_key=settings.jwt_secret_key,

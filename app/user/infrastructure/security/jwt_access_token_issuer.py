@@ -3,15 +3,10 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import jwt
-from pydantic import BaseModel, SecretStr
+from pydantic import SecretStr
 
+from app.shared.security.token_payload import TokenPayload
 from app.user.application.commands.ports.access_token_issuer import AccessTokenIssuer
-
-
-class TokenPayload(BaseModel):
-    sub: str
-    iat: datetime
-    exp: datetime
 
 
 class JwtAccessTokenIssuer(AccessTokenIssuer):

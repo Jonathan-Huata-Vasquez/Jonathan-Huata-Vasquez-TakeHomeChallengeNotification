@@ -1,7 +1,14 @@
 from fastapi import APIRouter, HTTPException, status
 
+from app.shared.security.dependency import CurrentUserIdDep
 from app.user.api.dependencies import LoginUserHandlerDep, RegisterUserHandlerDep
-from app.user.api.schemas import LoginRequest, RegisterUserRequest, TokenResponse, UserResponse
+from app.user.api.schemas import (
+    CurrentUserResponse,
+    LoginRequest,
+    RegisterUserRequest,
+    TokenResponse,
+    UserResponse,
+)
 from app.user.application.commands.login_user import LoginUserCommand
 from app.user.application.commands.register_user import RegisterUserCommand
 from app.user.domain.entities.user import User
@@ -37,3 +44,8 @@ async def login(body: LoginRequest, handler: LoginUserHandlerDep) -> TokenRespon
         ) from exc
     response = TokenResponse(access_token=token)
     return response
+
+
+@router.get("/me")
+async def read_user_me(user_id: CurrentUserIdDep) -> CurrentUserResponse:
+    return CurrentUserResponse(user_id=user_id)
