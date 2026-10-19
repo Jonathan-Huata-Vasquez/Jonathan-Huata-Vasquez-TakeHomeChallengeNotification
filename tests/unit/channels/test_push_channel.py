@@ -22,7 +22,7 @@ def test_validate_accepts_valid_recipient(recipient: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "recipient", ["a" * 31, "a" * 256, "fcm _TOKEN-123:abcDEF" * 2,"fcm#_TOKEN-123:abcDEF" * 2]
+    "recipient", ["a" * 31, "a" * 256, "fcm _TOKEN-123:abcDEF" * 2, "fcm#_TOKEN-123:abcDEF" * 2]
 )
 def test_validate_rejects_invalid_recipient(recipient: str) -> None:
     # Arrange
