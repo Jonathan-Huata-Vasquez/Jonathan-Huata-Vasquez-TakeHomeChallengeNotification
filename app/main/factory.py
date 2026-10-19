@@ -4,6 +4,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.channels.channel import Channel
+from app.main.channels_wiring import provide_channel_registry
 from app.main.health import router as health_router
 from app.main.user_wiring import provide_login_user_handler, provide_register_user_handler
 from app.shared.database import engine
@@ -21,6 +23,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     logging.basicConfig(level=logging.INFO)
+    channel_registry = provide_channel_registry()
+    missing_channels = set(Channel) - channel_registry.registered_channels()
+    if missing_channels:
+        raise RuntimeError(f"Channels without a registered strategy: {sorted(missing_channels)}",)
+
+
     app = FastAPI(title="Notifications API", debug=False, lifespan=lifespan)
     app.include_router(health_router)
     app.include_router(user_router)
