@@ -26,8 +26,9 @@ def create_app() -> FastAPI:
     channel_registry = provide_channel_registry()
     missing_channels = set(Channel) - channel_registry.registered_channels()
     if missing_channels:
-        raise RuntimeError(f"Channels without a registered strategy: {sorted(missing_channels)}",)
-
+        raise RuntimeError(
+            f"Channels without a registered strategy: {sorted(missing_channels)}",
+        )
 
     app = FastAPI(title="Notifications API", debug=False, lifespan=lifespan)
     app.include_router(health_router)
