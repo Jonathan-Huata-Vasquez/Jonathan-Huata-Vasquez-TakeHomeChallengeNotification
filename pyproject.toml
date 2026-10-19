@@ -22,6 +22,7 @@ dev = [
     "import-linter>=2.15",
     "mypy>=2.4.0",
     "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
     "ruff>=0.16.10",
 ]
 
@@ -101,6 +102,8 @@ forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"] #pytest busca tests solo en tests/.
 pythonpath = ["."] #permite hacer from app... desde los tests.
+asyncio_mode = "auto" #las async def test_... corren sin marcarlas una por una.
+asyncio_default_fixture_loop_scope = "function"
 addopts = [
     "--import-mode=importlib", # los tests no necesitan __init__.py en las carpetas.
     "--strict-markers", # un marcador mal escrito da error en vez de ignorarse. 
@@ -109,3 +112,9 @@ addopts = [
 
 [tool.fastapi]
 entrypoint="app.main.asgi:app"
+
+
+
+
+
+
