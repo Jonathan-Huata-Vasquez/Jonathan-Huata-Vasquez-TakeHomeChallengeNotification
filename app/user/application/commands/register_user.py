@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 
+from app.shared.unit_of_work import UnitOfWork
 from app.user.application.commands.ports.password_hasher import PasswordHasher
-from app.user.application.commands.ports.unit_of_work import UnitOfWork
 from app.user.application.commands.ports.user_repository import UserRepository
 from app.user.domain.entities.user import User
 

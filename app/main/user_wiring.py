@@ -4,26 +4,22 @@ from fastapi import Depends
 
 from app.shared.config import SettingsDep
 from app.shared.database import SessionDep
+from app.shared.shared_wiring import provide_unit_of_work
+from app.shared.unit_of_work import UnitOfWork
 from app.user.application.commands.login_user import LoginUserHandler
 from app.user.application.commands.ports.access_token_issuer import AccessTokenIssuer
 from app.user.application.commands.ports.password_hasher import PasswordHasher
-from app.user.application.commands.ports.unit_of_work import UnitOfWork
 from app.user.application.commands.ports.user_repository import UserRepository
 from app.user.application.commands.register_user import RegisterUserHandler
 from app.user.infrastructure.persistence.sqlalchemy.repositories.user_repository import (
     SQLAlchemyUserRepository,
 )
-from app.user.infrastructure.persistence.sqlalchemy.unit_of_work import SQLAlchemyUnitOfWork
 from app.user.infrastructure.security.argon2_password_hasher import Argon2PasswordHasher
 from app.user.infrastructure.security.jwt_access_token_issuer import JwtAccessTokenIssuer
 
 
 def provide_user_repository(session: SessionDep) -> UserRepository:
     return SQLAlchemyUserRepository(session)
-
-
-def provide_unit_of_work(session: SessionDep) -> UnitOfWork:
-    return SQLAlchemyUnitOfWork(session)
 
 
 def provide_password_hasher() -> PasswordHasher:
