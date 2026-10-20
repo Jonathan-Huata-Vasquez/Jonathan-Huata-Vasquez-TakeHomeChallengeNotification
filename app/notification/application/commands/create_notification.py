@@ -38,7 +38,8 @@ class CreateNotificationHandler:
         channel_message = ChannelMessage(
             content=command.content, title=command.title, recipient=command.recipient
         )
-        self._channel_registry.get(command.channel).validate(channel_message)
+        strategy = self._channel_registry.get(command.channel)
+        strategy.validate(channel_message)
         now = datetime.datetime.now(datetime.UTC)
         notification = Notification(id=new_id(), user_id=command.user_id, created_at=now)
         version = NotificationVersion(
