@@ -1,3 +1,4 @@
+import enum
 from collections.abc import AsyncIterator
 from typing import Annotated
 
@@ -22,6 +23,10 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
+
+def enum_values(enum_cls: type[enum.Enum]) -> list[str]:
+    return [member.value for member in enum_cls]
 
 
 class Base(DeclarativeBase):
