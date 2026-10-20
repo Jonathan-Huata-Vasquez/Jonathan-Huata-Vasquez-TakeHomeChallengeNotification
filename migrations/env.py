@@ -10,6 +10,7 @@ from app.shared.config import get_settings
 from app.shared.database import Base
 from app.user.infrastructure.persistence.sqlalchemy.models import user  # noqa: F401
 from app.notification.infrastructure.persistence.sqlalchemy.models import notification, notification_version
+from app.delivery.infrastructure.persistence.sqlalchemy.models import delivery 
 
 
 # this is the Alembic Config object, which provides

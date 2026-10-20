@@ -75,9 +75,9 @@ include_external_packages = true  # necesario para poder prohibir librerías ext
 [[tool.importlinter.contracts]]
 name = "Dependency rule between layers inside each module"
 type = "layers"
-containers = ["app.user", "app.notification"]     # sumar acá cada módulo nuevo
+containers = ["app.user", "app.notification", "app.delivery"]     # sumar acá cada módulo nuevo
 layers = [
-    "api | infrastructure",   # mismo nivel y NO se importan entre sí
+    "(api) | infrastructure",   # mismo nivel y NO se importan entre sí
     "application",            # casos de uso
     "domain",               # entre paréntesis = opcional (todavía no existe la carpeta)
 ]
@@ -88,7 +88,7 @@ name = "Composition root on top, shared at the bottom"
 type = "layers"
 layers = [
     "app.main",
-    "app.user | app.notification",
+    "app.user | app.notification | app.delivery",
     "app.channels",
     "app.shared",
 ]
@@ -101,7 +101,9 @@ source_modules = [
     "app.user.application",
     "app.user.domain",
     "app.notification.application",
-    "app.notification.domain"
+    "app.notification.domain",
+    "app.delivery.application",
+    "app.delivery.domain",
 ]  
 forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy", "argon2", "jwt"]
 
