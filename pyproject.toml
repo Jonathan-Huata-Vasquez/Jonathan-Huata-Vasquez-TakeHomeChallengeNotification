@@ -75,7 +75,7 @@ include_external_packages = true  # necesario para poder prohibir librerías ext
 [[tool.importlinter.contracts]]
 name = "Dependency rule between layers inside each module"
 type = "layers"
-containers = ["app.user"]     # sumar acá cada módulo nuevo
+containers = ["app.user", "app.notification"]     # sumar acá cada módulo nuevo
 layers = [
     "api | infrastructure",   # mismo nivel y NO se importan entre sí
     "application",            # casos de uso
@@ -88,7 +88,8 @@ name = "Composition root on top, shared at the bottom"
 type = "layers"
 layers = [
     "app.main",
-    "app.user",
+    "app.user | app.notification",
+    "app.channels",
     "app.shared",
 ]
 
@@ -96,8 +97,15 @@ layers = [
 [[tool.importlinter.contracts]]
 name = "Core is framework-free"
 type = "forbidden"
-source_modules = ["app.user.application","app.user.domain"]  
-forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy"]
+source_modules = [
+    "app.user.application",
+    "app.user.domain",
+    "app.notification.application",
+    "app.notification.domain"
+]  
+forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy", "argon2", "jwt"]
+
+
 
 [tool.pytest.ini_options]
 testpaths = ["tests"] #pytest busca tests solo en tests/.
