@@ -12,7 +12,6 @@ from app.shared.ids import new_id
 class DeliveryModel(Base):
     __tablename__ = "deliveries"
 
-
     __table_args__ = (
         # one shipment per version
         Index(

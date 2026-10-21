@@ -1,0 +1,2 @@
+class DeliveryAlreadyFinishedError(Exception):
+    pass
