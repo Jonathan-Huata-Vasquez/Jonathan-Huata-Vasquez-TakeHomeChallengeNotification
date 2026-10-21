@@ -28,3 +28,7 @@ async def run_send_delivery(command: SendDeliveryCommand) -> None:
 
 
 _check: SendDelivery = run_send_delivery
+
+
+def provide_send_delivery() -> SendDelivery:
+    return run_send_delivery
