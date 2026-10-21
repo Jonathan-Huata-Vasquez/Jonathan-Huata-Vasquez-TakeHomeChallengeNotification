@@ -1,14 +1,18 @@
 import datetime
+import logging
 import uuid
 from dataclasses import dataclass
 
 from app.channels.channel import Channel
 from app.channels.channel_strategy import ChannelMessage
+from app.channels.exceptions import ChannelDeliveryError
 from app.channels.registry import ChannelRegistry
 from app.delivery.application.commands.ports.delivery_repository import DeliveryRepository
 from app.delivery.domain.entities.delivery import Delivery
 from app.shared.ids import new_id
 from app.shared.unit_of_work import UnitOfWork
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -44,4 +48,16 @@ class SendDeliveryHandler:
         channel_message = ChannelMessage(
             recipient=command.recipient, title=command.title, content=command.content
         )
-        await strategy.send(message=channel_message, attempt=attempt)
+        try:
+            await strategy.send(message=channel_message, attempt=attempt)
+        except ChannelDeliveryError as exc:
+            logger.warning("Delivery %s failed: %s", delivery.id, exc)
+            delivery.mark_failed(str(exc))
+        except Exception as exc:
+            logger.exception("Unexpected error in delivery %s", delivery.id)
+            delivery.mark_failed(type(exc).__name__)
+        else:
+            delivery.mark_succeeded()
+
+        await self._delivery_repository.update(delivery)
+        await self._unit_of_work.commit()
