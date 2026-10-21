@@ -79,7 +79,7 @@ containers = ["app.user", "app.notification", "app.delivery"]     # sumar acá c
 layers = [
     "(api) | infrastructure",   # mismo nivel y NO se importan entre sí
     "application",            # casos de uso
-    "domain",               # entre paréntesis = opcional (todavía no existe la carpeta)
+    "domain",               # entre paréntesis 
 ]
 
 # Contrato 2: main compone todo y nadie lo importa. shared no conoce a nadie.
@@ -88,7 +88,8 @@ name = "Composition root on top, shared at the bottom"
 type = "layers"
 layers = [
     "app.main",
-    "app.user | app.notification | app.delivery",
+    "app.user | app.notification",
+    "app.delivery",
     "app.channels",
     "app.shared",
 ]
@@ -107,7 +108,12 @@ source_modules = [
 ]  
 forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlalchemy", "argon2", "jwt"]
 
-
+[[tool.importlinter.contracts]]
+name = "Notification only uses the delivery public facade"
+type = "forbidden"
+source_modules = ["app.notification"]
+forbidden_modules = ["app.delivery.application","app.delivery.domain","app.delivery.infrastructure"]
+allow_indirect_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"] #pytest busca tests solo en tests/.
