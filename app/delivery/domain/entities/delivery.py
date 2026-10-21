@@ -28,13 +28,12 @@ class Delivery:
     def mark_succeeded(self) -> None:
         if self.status is not DeliveryStatus.IN_PROGRESS:
             raise DeliveryAlreadyFinishedError(f"Delivery {self.id} is already {self.status}")
-        
+
         self.status = DeliveryStatus.SUCCEEDED
 
     def mark_failed(self, error: str) -> None:
         if self.status is not DeliveryStatus.IN_PROGRESS:
             raise DeliveryAlreadyFinishedError(f"Delivery {self.id} is already {self.status}")
-        
+
         self.status = DeliveryStatus.FAILED
         self.error = error
-            
