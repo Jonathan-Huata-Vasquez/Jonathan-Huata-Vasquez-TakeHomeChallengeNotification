@@ -19,4 +19,4 @@ class NotificationResponse(BaseModel):
     recipient: str = Field(min_length=1)
     title: str = Field(min_length=1)
     content: str = Field(min_length=1)
-    createdAt: datetime.datetime
+    created_at: datetime.datetime

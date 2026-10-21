@@ -1,5 +1,3 @@
-
-
 from app.delivery.application.commands.send_delivery import SendDeliveryCommand, SendDeliveryHandler
 from app.delivery.infrastructure.persistence.sqlalchemy.delivery_repository import (
     SqlAlchemyDeliveryRepository,
@@ -14,7 +12,7 @@ async def run_send_delivery(command: SendDeliveryCommand) -> None:
         handler = SendDeliveryHandler(
             delivery_repository=SqlAlchemyDeliveryRepository(session=session),
             unit_of_work=SQLAlchemyUnitOfWork(session),
-            channel_registry=provide_channel_registry()
+            channel_registry=provide_channel_registry(),
         )
         await handler.handle(command=command)
 

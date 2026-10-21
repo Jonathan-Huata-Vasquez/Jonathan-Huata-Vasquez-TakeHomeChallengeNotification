@@ -1,7 +1,8 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 
 from app.channels.exceptions import ChannelValidationError
-from app.notification.api.dependencies import CreateNotificationHandlerDep
+from app.delivery.public import SendDeliveryCommand
+from app.notification.api.dependencies import CreateNotificationHandlerDep, SendDeliveryDep
 from app.notification.api.schemas import CreateNotificationRequest, NotificationResponse
 from app.notification.application.commands.create_notification import CreateNotificationCommand
 from app.shared.security.dependency import CurrentUserIdDep
@@ -14,6 +15,8 @@ async def create_notification(
     body: CreateNotificationRequest,
     user_id: CurrentUserIdDep,
     handler: CreateNotificationHandlerDep,
+    background_tasks: BackgroundTasks,
+    send_delivery: SendDeliveryDep,
 ) -> NotificationResponse:
     cmd = CreateNotificationCommand(
         user_id=user_id,
@@ -24,13 +27,24 @@ async def create_notification(
     )
     try:
         result = await handler.handle(command=cmd)
-        return NotificationResponse(
-            id=result.id,
-            channel=result.channel,
-            createdAt=result.created_at,
-            title=result.title,
-            content=result.content,
-            recipient=result.recipient,
-        )
     except ChannelValidationError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    background_tasks.add_task(
+        send_delivery,
+        SendDeliveryCommand(
+            version_id=result.id,
+            channel=result.channel,
+            recipient=result.recipient,
+            title=result.title,
+            content=result.content,
+        ),
+    )
+    return NotificationResponse(
+        id=result.notification_id,
+        channel=result.channel,
+        created_at=result.created_at,
+        title=result.title,
+        content=result.content,
+        recipient=result.recipient,
+    )
