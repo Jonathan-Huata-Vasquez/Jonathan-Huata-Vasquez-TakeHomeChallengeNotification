@@ -1,15 +1,20 @@
+import uuid
+
 from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 
 from app.channels.exceptions import ChannelValidationError
 from app.delivery.public import SendDeliveryCommand
 from app.notification.api.dependencies import (
     CreateNotificationHandlerDep,
+    GetNotificationHandlerDep,
     ListNotificationsHandlerDep,
     SendDeliveryDep,
 )
 from app.notification.api.schemas import CreateNotificationRequest, NotificationResponse
 from app.notification.application.commands.create_notification import CreateNotificationCommand
+from app.notification.application.queries.get_notification import GetNotificationQuery
 from app.notification.application.queries.list_notifications import ListNotificationsQuery
+from app.notification.domain.exceptions import NotificationNotFoundError
 from app.shared.security.dependency import CurrentUserIdDep
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
@@ -62,8 +67,17 @@ async def list_notifications(
 ) -> list[NotificationResponse]:
     query = ListNotificationsQuery(user_id=user_id)
     result = await handler.handle(query)
-    
-    return [
-        NotificationResponse.model_validate(notification_view)    
-        for notification_view in result
-    ]
+
+    return [NotificationResponse.model_validate(notification_view) for notification_view in result]
+
+
+@router.get("/{notification_id}")
+async def get_notification(
+    user_id: CurrentUserIdDep, notification_id: uuid.UUID, handler: GetNotificationHandlerDep
+) -> NotificationResponse:
+    query = GetNotificationQuery(user_id=user_id, notification_id=notification_id)
+    try:
+        notification_view = await handler.handle(query)
+    except NotificationNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return NotificationResponse.model_validate(notification_view)

@@ -8,6 +8,7 @@ from app.notification.application.commands.create_notification import CreateNoti
 from app.notification.application.commands.ports.notification_repository import (
     NotificationRepository,
 )
+from app.notification.application.queries.get_notification import GetNotificationHandler
 from app.notification.application.queries.list_notifications import ListNotificationsHandler
 from app.notification.application.queries.ports.notification_reader import NotificationReader
 from app.notification.infrastructure.persistence.sqlalchemy.notification_repository import (
@@ -47,3 +48,9 @@ def provide_list_notifications_handler(
     reader: Annotated[NotificationReader, Depends(provide_notification_reader)],
 ) -> ListNotificationsHandler:
     return ListNotificationsHandler(reader=reader)
+
+
+def provide_get_notification_handler(
+    reader: Annotated[NotificationReader, Depends(provide_notification_reader)],
+) -> GetNotificationHandler:
+    return GetNotificationHandler(reader=reader)

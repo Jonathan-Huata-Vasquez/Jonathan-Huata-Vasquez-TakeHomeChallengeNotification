@@ -4,6 +4,7 @@ from fastapi import Depends
 
 from app.delivery.public import SendDelivery
 from app.notification.application.commands.create_notification import CreateNotificationHandler
+from app.notification.application.queries.get_notification import GetNotificationHandler
 from app.notification.application.queries.list_notifications import ListNotificationsHandler
 
 
@@ -30,3 +31,10 @@ def get_list_notifications_handler() -> ListNotificationsHandler:
 ListNotificationsHandlerDep = Annotated[
     ListNotificationsHandler, Depends(get_list_notifications_handler)
 ]
+
+
+def get_notification_handler() -> GetNotificationHandler:
+    raise NotImplementedError
+
+
+GetNotificationHandlerDep = Annotated[GetNotificationHandler, Depends(get_notification_handler)]
