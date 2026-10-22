@@ -2,9 +2,14 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, status
 
 from app.channels.exceptions import ChannelValidationError
 from app.delivery.public import SendDeliveryCommand
-from app.notification.api.dependencies import CreateNotificationHandlerDep, SendDeliveryDep
+from app.notification.api.dependencies import (
+    CreateNotificationHandlerDep,
+    ListNotificationsHandlerDep,
+    SendDeliveryDep,
+)
 from app.notification.api.schemas import CreateNotificationRequest, NotificationResponse
 from app.notification.application.commands.create_notification import CreateNotificationCommand
+from app.notification.application.queries.list_notifications import ListNotificationsQuery
 from app.shared.security.dependency import CurrentUserIdDep
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
@@ -47,4 +52,25 @@ async def create_notification(
         title=result.title,
         content=result.content,
         recipient=result.recipient,
+        updated_at=result.created_at,
     )
+
+
+@router.get("")
+async def list_notifications(
+    user_id: CurrentUserIdDep, handler: ListNotificationsHandlerDep
+) -> list[NotificationResponse]:
+    query = ListNotificationsQuery(user_id=user_id)
+    result = await handler.handle(query)
+    return [
+        NotificationResponse(
+            id=notification_view.id,
+            created_at=notification_view.created_at,
+            content=notification_view.content,
+            title=notification_view.title,
+            recipient=notification_view.recipient,
+            channel=notification_view.channel,
+            updated_at=notification_view.updated_at,
+        )
+        for notification_view in result
+    ]

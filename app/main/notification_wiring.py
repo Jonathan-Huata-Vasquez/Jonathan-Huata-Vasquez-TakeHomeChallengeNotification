@@ -8,8 +8,13 @@ from app.notification.application.commands.create_notification import CreateNoti
 from app.notification.application.commands.ports.notification_repository import (
     NotificationRepository,
 )
+from app.notification.application.queries.list_notifications import ListNotificationsHandler
+from app.notification.application.queries.ports.notification_reader import NotificationReader
 from app.notification.infrastructure.persistence.sqlalchemy.notification_repository import (
     SqlAlchemyNotificationRepository,
+)
+from app.notification.infrastructure.persistence.sqlalchemy.readers.notification_reader import (
+    SqlAlchemyNotificationReader,
 )
 from app.shared.database import SessionDep
 from app.shared.shared_wiring import provide_unit_of_work
@@ -32,3 +37,13 @@ def provide_create_notification_handler(
         unit_of_work=unit_of_work,
         channel_registry=channel_registry,
     )
+
+
+def provide_notification_reader(session: SessionDep) -> NotificationReader:
+    return SqlAlchemyNotificationReader(session=session)
+
+
+def provide_list_notifications_handler(
+    reader: Annotated[NotificationReader, Depends(provide_notification_reader)],
+) -> ListNotificationsHandler:
+    return ListNotificationsHandler(reader=reader)

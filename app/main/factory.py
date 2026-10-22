@@ -8,9 +8,16 @@ from app.channels.channel import Channel
 from app.main.channels_wiring import provide_channel_registry
 from app.main.delivery_wiring import provide_send_delivery
 from app.main.health import router as health_router
-from app.main.notification_wiring import provide_create_notification_handler
+from app.main.notification_wiring import (
+    provide_create_notification_handler,
+    provide_list_notifications_handler,
+)
 from app.main.user_wiring import provide_login_user_handler, provide_register_user_handler
-from app.notification.api.dependencies import get_create_notification_handler, get_send_delivery
+from app.notification.api.dependencies import (
+    get_create_notification_handler,
+    get_list_notifications_handler,
+    get_send_delivery,
+)
 from app.notification.api.router import router as notification_router
 from app.shared.database import engine
 from app.user.api.dependencies import get_login_user_handler, get_register_user_handler
@@ -42,4 +49,5 @@ def create_app() -> FastAPI:
     app.dependency_overrides[get_login_user_handler] = provide_login_user_handler
     app.dependency_overrides[get_create_notification_handler] = provide_create_notification_handler
     app.dependency_overrides[get_send_delivery] = provide_send_delivery
+    app.dependency_overrides[get_list_notifications_handler] = provide_list_notifications_handler
     return app

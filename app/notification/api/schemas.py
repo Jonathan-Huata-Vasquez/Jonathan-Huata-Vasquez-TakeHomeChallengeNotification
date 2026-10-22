@@ -20,3 +20,4 @@ class NotificationResponse(BaseModel):
     title: str = Field(min_length=1)
     content: str = Field(min_length=1)
     created_at: datetime.datetime
+    updated_at: datetime.datetime
