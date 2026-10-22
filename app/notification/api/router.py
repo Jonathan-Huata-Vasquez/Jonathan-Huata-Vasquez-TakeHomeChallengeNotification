@@ -62,15 +62,8 @@ async def list_notifications(
 ) -> list[NotificationResponse]:
     query = ListNotificationsQuery(user_id=user_id)
     result = await handler.handle(query)
+    
     return [
-        NotificationResponse(
-            id=notification_view.id,
-            created_at=notification_view.created_at,
-            content=notification_view.content,
-            title=notification_view.title,
-            recipient=notification_view.recipient,
-            channel=notification_view.channel,
-            updated_at=notification_view.updated_at,
-        )
+        NotificationResponse.model_validate(notification_view)    
         for notification_view in result
     ]
