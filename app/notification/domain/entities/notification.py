@@ -9,3 +9,6 @@ class Notification:
     user_id: uuid.UUID
     created_at: datetime.datetime
     deleted_at: datetime.datetime | None = None
+
+    def is_available(self, user_id: uuid.UUID) -> bool:
+        return self.user_id == user_id and self.deleted_at is None

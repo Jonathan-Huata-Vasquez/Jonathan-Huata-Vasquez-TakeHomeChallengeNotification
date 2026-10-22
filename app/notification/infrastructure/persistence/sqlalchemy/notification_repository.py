@@ -1,3 +1,6 @@
+import uuid
+
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.notification.application.commands.ports.notification_repository import (
@@ -24,6 +27,15 @@ class SqlAlchemyNotificationRepository(NotificationRepository):
         )
 
     @staticmethod
+    def _notification_to_entity(model: NotificationModel) -> Notification:
+        return Notification(
+            id=model.id,
+            user_id=model.user_id,
+            created_at=model.created_at,
+            deleted_at=model.deleted_at,
+        )
+
+    @staticmethod
     def _version_to_model(entity: NotificationVersion) -> NotificationVersionModel:
         return NotificationVersionModel(
             id=entity.id,
@@ -35,11 +47,47 @@ class SqlAlchemyNotificationRepository(NotificationRepository):
             content=entity.content,
         )
 
+    @staticmethod
+    def _version_to_entity(model: NotificationVersionModel) -> NotificationVersion:
+        return NotificationVersion(
+            id=model.id,
+            notification_id=model.notification_id,
+            created_at=model.created_at,
+            channel=model.channel,
+            recipient=model.recipient,
+            title=model.title,
+            content=model.content,
+        )
+
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
     async def add(self, notification: Notification, version: NotificationVersion) -> None:
-        model_notification = self._notification_to_model(notification)
-        model_notification_version = self._version_to_model(version)
-        self._session.add_all([model_notification, model_notification_version])
+        notification_model = self._notification_to_model(notification)
+        notification_version_model = self._version_to_model(version)
+        self._session.add_all([notification_model, notification_version_model])
+        await self._session.flush()
+
+    async def get_by_id(self, notification_id: uuid.UUID) -> Notification | None:
+        notification_model = await self._session.get(NotificationModel, notification_id)
+        if notification_model is None:
+            return None
+        return self._notification_to_entity(model=notification_model)
+
+    async def get_current_version(self, notification_id: uuid.UUID) -> NotificationVersion:
+        stmt = (
+            select(NotificationVersionModel)
+            .where(NotificationVersionModel.notification_id == notification_id)
+            .order_by(
+                NotificationVersionModel.created_at.desc(), NotificationVersionModel.id.desc()
+            )
+            .limit(1)
+        )
+
+        version_model = (await self._session.scalars(stmt)).one()
+        return self._version_to_entity(version_model)
+
+    async def add_version(self, version: NotificationVersion) -> None:
+        model = self._version_to_model(version)
+        self._session.add(model)
         await self._session.flush()
