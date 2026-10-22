@@ -6,18 +6,35 @@ from app.channels.exceptions import ChannelValidationError
 from app.delivery.public import SendDeliveryCommand
 from app.notification.api.dependencies import (
     CreateNotificationHandlerDep,
+    EditNotificationHandlerDep,
     GetNotificationHandlerDep,
     ListNotificationsHandlerDep,
     SendDeliveryDep,
 )
-from app.notification.api.schemas import CreateNotificationRequest, NotificationResponse
+from app.notification.api.schemas import (
+    CreateNotificationRequest,
+    NotificationRequest,
+    NotificationResponse,
+)
 from app.notification.application.commands.create_notification import CreateNotificationCommand
+from app.notification.application.commands.edit_notification import EditNotificationCommand
 from app.notification.application.queries.get_notification import GetNotificationQuery
 from app.notification.application.queries.list_notifications import ListNotificationsQuery
-from app.notification.domain.exceptions import NotificationNotFoundError
+from app.notification.domain.entities.notification_version import NotificationVersion
+from app.notification.domain.exceptions import NotificationNotFoundError, NotificationUnchangedError
 from app.shared.security.dependency import CurrentUserIdDep
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
+
+
+def _send_delivery_command(version: NotificationVersion) -> SendDeliveryCommand:
+    return SendDeliveryCommand(
+        version_id=version.id,
+        channel=version.channel,
+        recipient=version.recipient,
+        title=version.title,
+        content=version.content,
+    )
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -42,13 +59,7 @@ async def create_notification(
 
     background_tasks.add_task(
         send_delivery,
-        SendDeliveryCommand(
-            version_id=result.id,
-            channel=result.channel,
-            recipient=result.recipient,
-            title=result.title,
-            content=result.content,
-        ),
+        _send_delivery_command(version=result),
     )
     return NotificationResponse(
         id=result.notification_id,
@@ -81,3 +92,39 @@ async def get_notification(
     except NotificationNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return NotificationResponse.model_validate(notification_view)
+
+
+@router.put("/{notification_id}")
+async def edit_notification(
+    user_id: CurrentUserIdDep,
+    notification_id: uuid.UUID,
+    body: NotificationRequest,
+    handler: EditNotificationHandlerDep,
+    background_tasks: BackgroundTasks,
+    send_delivery: SendDeliveryDep,
+) -> NotificationResponse:
+    command = EditNotificationCommand(
+        notification_id=notification_id,
+        user_id=user_id,
+        channel=body.channel,
+        recipient=body.recipient,
+        title=body.title,
+        content=body.content,
+    )
+    try:
+        result = await handler.handle(command)
+    except NotificationNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except (NotificationUnchangedError, ChannelValidationError) as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    background_tasks.add_task(send_delivery, _send_delivery_command(version=result.version))
+    return NotificationResponse(
+        id=result.notification.id,
+        created_at=result.notification.created_at,
+        updated_at=result.version.created_at,
+        channel=result.version.channel,
+        recipient=result.version.recipient,
+        title=result.version.title,
+        content=result.version.content,
+    )

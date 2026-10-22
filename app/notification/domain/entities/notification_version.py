@@ -1,6 +1,7 @@
 import datetime
 import uuid
 from dataclasses import dataclass
+from typing import Self
 
 from app.channels.channel import Channel
 
@@ -14,3 +15,11 @@ class NotificationVersion:
     recipient: str
     title: str
     content: str
+
+    def has_same_content(self, other: Self) -> bool:
+        return (
+            self.channel == other.channel
+            and self.recipient == other.recipient
+            and self.title == other.title
+            and self.content == other.content
+        )
