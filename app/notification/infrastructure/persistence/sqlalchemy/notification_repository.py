@@ -91,3 +91,17 @@ class SqlAlchemyNotificationRepository(NotificationRepository):
         model = self._version_to_model(version)
         self._session.add(model)
         await self._session.flush()
+
+    async def get_version_ids(self, notification_id: uuid.UUID) -> list[uuid.UUID]:
+        stmt = select(NotificationVersionModel.id).where(
+            NotificationVersionModel.notification_id == notification_id
+        )
+        rows = (await self._session.scalars(stmt)).all()
+        return list(rows)
+
+    async def update(self, notification: Notification) -> None:
+        model = await self._session.get(NotificationModel, notification.id)
+        if model is None:
+            raise LookupError(f"Notification {notification.id} not found")
+        model.deleted_at = notification.deleted_at
+        await self._session.flush()

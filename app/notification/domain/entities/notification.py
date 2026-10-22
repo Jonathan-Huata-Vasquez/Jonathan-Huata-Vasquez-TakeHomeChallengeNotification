@@ -12,3 +12,6 @@ class Notification:
 
     def is_available(self, user_id: uuid.UUID) -> bool:
         return self.user_id == user_id and self.deleted_at is None
+
+    def delete(self, now: datetime.datetime) -> None:
+        self.deleted_at = now

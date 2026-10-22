@@ -17,3 +17,9 @@ class NotificationRepository(ABC):
 
     @abstractmethod
     async def add_version(self, version: NotificationVersion) -> None: ...
+
+    @abstractmethod
+    async def get_version_ids(self, notification_id: uuid.UUID) -> list[uuid.UUID]: ...
+
+    @abstractmethod
+    async def update(self, notification: Notification) -> None: ...
