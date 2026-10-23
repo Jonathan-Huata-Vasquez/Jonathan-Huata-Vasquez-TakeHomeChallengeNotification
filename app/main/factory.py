@@ -3,10 +3,12 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 
 from app.channels.channel import Channel
 from app.main.channels_wiring import provide_channel_registry
 from app.main.delivery_wiring import provide_send_delivery
+from app.main.error_handlers import validation_exception_handler
 from app.main.health import router as health_router
 from app.main.notification_wiring import (
     provide_create_notification_handler,
@@ -67,5 +69,5 @@ def create_app() -> FastAPI:
     app.dependency_overrides[get_list_notification_deliveries_handler] = (
         provide_list_notification_deliveries_handler
     )
-
+    app.add_exception_handler(RequestValidationError, validation_exception_handler)
     return app
