@@ -32,6 +32,23 @@ class SqlAlchemyNotificationReader(NotificationReader):
         row = (await self._session.execute(stmt)).one_or_none()
         return None if row is None else self._to_view(row)
 
+    async def get_version_ids(
+        self, notification_id: uuid.UUID, user_id: uuid.UUID
+    ) -> list[uuid.UUID]:
+        stmt = (
+            select(NotificationVersionModel.id)
+            .join(
+                NotificationModel, NotificationModel.id == NotificationVersionModel.notification_id
+            )
+            .where(
+                NotificationModel.user_id == user_id,
+                NotificationModel.id == notification_id,
+                NotificationModel.deleted_at.is_(None),
+            )
+        )
+        version_ids = (await self._session.scalars(stmt)).all()
+        return list(version_ids)
+
     @staticmethod
     def _base_stmt(user_id: uuid.UUID) -> Select[_ViewRow]:
         """The user's notifications, not deleted, each one with its current version."""

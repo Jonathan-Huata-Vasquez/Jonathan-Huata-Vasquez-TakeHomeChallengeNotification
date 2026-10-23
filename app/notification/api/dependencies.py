@@ -8,6 +8,9 @@ from app.notification.application.commands.delete_notification import DeleteNoti
 from app.notification.application.commands.edit_notification import EditNotificationHandler
 from app.notification.application.commands.resend_notification import ResendNotificationHandler
 from app.notification.application.queries.get_notification import GetNotificationHandler
+from app.notification.application.queries.list_notification_deliveries import (
+    ListNotificationDeliveriesHandler,
+)
 from app.notification.application.queries.list_notifications import ListNotificationsHandler
 
 
@@ -67,4 +70,13 @@ def get_resend_notification_handler() -> ResendNotificationHandler:
 
 ResendNotificationHandlerDep = Annotated[
     ResendNotificationHandler, Depends(get_resend_notification_handler)
+]
+
+
+def get_list_notification_deliveries_handler() -> ListNotificationDeliveriesHandler:
+    raise NotImplementedError
+
+
+ListNotificationDeliveriesHandlerDep = Annotated[
+    ListNotificationDeliveriesHandler, Depends(get_list_notification_deliveries_handler)
 ]

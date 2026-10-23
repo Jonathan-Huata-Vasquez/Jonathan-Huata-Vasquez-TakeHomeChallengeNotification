@@ -4,6 +4,7 @@ import uuid
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.channels.channel import Channel
+from app.delivery.public import DeliveryStatus
 
 
 class CreateNotificationRequest(BaseModel):
@@ -30,3 +31,13 @@ class NotificationRequest(BaseModel):
     recipient: str = Field(min_length=1)
     title: str = Field(min_length=1)
     content: str = Field(min_length=1)
+
+
+class DeliveryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    version_id: uuid.UUID
+    status: DeliveryStatus
+    error: str | None
+    started_at: datetime.datetime

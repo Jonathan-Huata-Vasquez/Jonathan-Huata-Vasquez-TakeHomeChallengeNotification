@@ -14,6 +14,9 @@ from app.notification.application.commands.ports.notification_repository import 
 )
 from app.notification.application.commands.resend_notification import ResendNotificationHandler
 from app.notification.application.queries.get_notification import GetNotificationHandler
+from app.notification.application.queries.list_notification_deliveries import (
+    ListNotificationDeliveriesHandler,
+)
 from app.notification.application.queries.list_notifications import ListNotificationsHandler
 from app.notification.application.queries.ports.notification_reader import NotificationReader
 from app.notification.infrastructure.persistence.sqlalchemy.notification_repository import (
@@ -97,4 +100,13 @@ def provide_resend_notification_handler(
 ) -> ResendNotificationHandler:
     return ResendNotificationHandler(
         delivery_reader=delivery_reader, notification_repository=notification_repository
+    )
+
+
+def provide_list_notification_deliveries_handler(
+    notification_reader: Annotated[NotificationReader, Depends(provide_notification_reader)],
+    delivery_reader: Annotated[DeliveryReader, Depends(provide_get_delivery_reader)],
+) -> ListNotificationDeliveriesHandler:
+    return ListNotificationDeliveriesHandler(
+        delivery_reader=delivery_reader, notification_reader=notification_reader
     )

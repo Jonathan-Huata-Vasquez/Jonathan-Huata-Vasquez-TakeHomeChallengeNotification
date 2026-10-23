@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.delivery.application.queries.delivery_view import DeliveryView
 from app.delivery.application.queries.ports.delivery_reader import DeliveryReader
 from app.delivery.domain.delivery_status import DeliveryStatus
 from app.delivery.infrastructure.persistence.sqlalchemy.models.delivery import DeliveryModel
@@ -32,3 +33,21 @@ class SqlAlchemyDeliveryReader(DeliveryReader):
         )
         status = await self._session.scalar(stmt)
         return status
+
+    async def list_by_versions(self, version_ids: Sequence[uuid.UUID]) -> list[DeliveryView]:
+        stmt = (
+            select(DeliveryModel)
+            .where(DeliveryModel.version_id.in_(version_ids))
+            .order_by(DeliveryModel.started_at.desc(), DeliveryModel.id.desc())
+        )
+        models = (await self._session.scalars(stmt)).all()
+        return [
+            DeliveryView(
+                id=model.id,
+                version_id=model.version_id,
+                status=model.status,
+                error=model.error,
+                started_at=model.started_at,
+            )
+            for model in models
+        ]

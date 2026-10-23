@@ -12,3 +12,8 @@ class NotificationReader(ABC):
     async def get_for_user(
         self, notification_id: uuid.UUID, user_id: uuid.UUID
     ) -> NotificationView | None: ...
+
+    @abstractmethod
+    async def get_version_ids(
+        self, notification_id: uuid.UUID, user_id: uuid.UUID
+    ) -> list[uuid.UUID]: ...

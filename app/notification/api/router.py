@@ -9,12 +9,14 @@ from app.notification.api.dependencies import (
     DeleteNotificationHandlerDep,
     EditNotificationHandlerDep,
     GetNotificationHandlerDep,
+    ListNotificationDeliveriesHandlerDep,
     ListNotificationsHandlerDep,
     ResendNotificationHandlerDep,
     SendDeliveryDep,
 )
 from app.notification.api.schemas import (
     CreateNotificationRequest,
+    DeliveryResponse,
     NotificationRequest,
     NotificationResponse,
 )
@@ -23,6 +25,9 @@ from app.notification.application.commands.delete_notification import DeleteNoti
 from app.notification.application.commands.edit_notification import EditNotificationCommand
 from app.notification.application.commands.resend_notification import ResendNotificationCommand
 from app.notification.application.queries.get_notification import GetNotificationQuery
+from app.notification.application.queries.list_notification_deliveries import (
+    ListNotificationDeliveriesQuery,
+)
 from app.notification.application.queries.list_notifications import ListNotificationsQuery
 from app.notification.domain.entities.notification_version import NotificationVersion
 from app.notification.domain.exceptions import (
@@ -174,3 +179,19 @@ async def resend_notification(
     background_tasks.add_task(send_delivery, _send_delivery_command(current_version))
 
     return Response(status_code=status.HTTP_202_ACCEPTED)
+
+
+@router.get("/{notification_id}/deliveries")
+async def list_notification_deliveries(
+    user_id: CurrentUserIdDep,
+    notification_id: uuid.UUID,
+    handler: ListNotificationDeliveriesHandlerDep,
+) -> list[DeliveryResponse]:
+    query = ListNotificationDeliveriesQuery(notification_id=notification_id, user_id=user_id)
+
+    try:
+        delivery_views = await handler.handle(query)
+    except NotificationNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+    return [DeliveryResponse.model_validate(delivery_view) for delivery_view in delivery_views]
