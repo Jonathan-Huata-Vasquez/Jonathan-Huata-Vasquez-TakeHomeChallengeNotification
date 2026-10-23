@@ -157,7 +157,11 @@ async def delete_notification(
 
 @router.post("/{notification_id}/resends", status_code=status.HTTP_202_ACCEPTED)
 async def resend_notification(
-    user_id: CurrentUserIdDep, notification_id: uuid.UUID, handler: ResendNotificationHandlerDep
+    user_id: CurrentUserIdDep,
+    notification_id: uuid.UUID,
+    handler: ResendNotificationHandlerDep,
+    background_tasks: BackgroundTasks,
+    send_delivery: SendDeliveryDep,
 ) -> Response:
     command = ResendNotificationCommand(user_id=user_id, notification_id=notification_id)
     try:
@@ -166,5 +170,7 @@ async def resend_notification(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except NotificationNotResendableError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+    background_tasks.add_task(send_delivery, _send_delivery_command(current_version))
 
     return Response(status_code=status.HTTP_202_ACCEPTED)

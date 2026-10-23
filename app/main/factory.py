@@ -62,5 +62,5 @@ def create_app() -> FastAPI:
     app.dependency_overrides[get_edit_notification_handler] = provide_edit_notification_handler
     app.dependency_overrides[get_delete_notification_handler] = provide_delete_notification_handler
     app.dependency_overrides[get_resend_notification_handler] = provide_resend_notification_handler
-    
+
     return app
