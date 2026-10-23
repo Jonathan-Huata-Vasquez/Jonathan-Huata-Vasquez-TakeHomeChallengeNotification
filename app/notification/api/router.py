@@ -6,6 +6,7 @@ from app.channels.exceptions import ChannelValidationError
 from app.delivery.public import SendDeliveryCommand
 from app.notification.api.dependencies import (
     CreateNotificationHandlerDep,
+    DeleteNotificationHandlerDep,
     EditNotificationHandlerDep,
     GetNotificationHandlerDep,
     ListNotificationsHandlerDep,
@@ -17,11 +18,16 @@ from app.notification.api.schemas import (
     NotificationResponse,
 )
 from app.notification.application.commands.create_notification import CreateNotificationCommand
+from app.notification.application.commands.delete_notification import DeleteNotificationCommand
 from app.notification.application.commands.edit_notification import EditNotificationCommand
 from app.notification.application.queries.get_notification import GetNotificationQuery
 from app.notification.application.queries.list_notifications import ListNotificationsQuery
 from app.notification.domain.entities.notification_version import NotificationVersion
-from app.notification.domain.exceptions import NotificationNotFoundError, NotificationUnchangedError
+from app.notification.domain.exceptions import (
+    NotificationHasDeliveryInProgressError,
+    NotificationNotFoundError,
+    NotificationUnchangedError,
+)
 from app.shared.security.dependency import CurrentUserIdDep
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
@@ -128,3 +134,19 @@ async def edit_notification(
         title=result.version.title,
         content=result.version.content,
     )
+
+
+@router.delete("/{notification_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_notification(
+    user_id: CurrentUserIdDep,
+    notification_id: uuid.UUID,
+    handler: DeleteNotificationHandlerDep,
+) -> None:
+
+    command = DeleteNotificationCommand(notification_id=notification_id, user_id=user_id)
+    try:
+        await handler.handle(command)
+    except NotificationNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except NotificationHasDeliveryInProgressError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

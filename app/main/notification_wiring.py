@@ -3,8 +3,11 @@ from typing import Annotated
 from fastapi import Depends
 
 from app.channels.registry import ChannelRegistry
+from app.delivery.public import DeliveryReader
 from app.main.channels_wiring import provide_channel_registry
+from app.main.delivery_wiring import provide_get_delivery_reader
 from app.notification.application.commands.create_notification import CreateNotificationHandler
+from app.notification.application.commands.delete_notification import DeleteNotificationHandler
 from app.notification.application.commands.edit_notification import EditNotificationHandler
 from app.notification.application.commands.ports.notification_repository import (
     NotificationRepository,
@@ -68,4 +71,18 @@ def provide_edit_notification_handler(
         notification_repository=notification_repository,
         unit_of_work=unit_of_work,
         channel_registry=channel_registry,
+    )
+
+
+def provide_delete_notification_handler(
+    notification_repository: Annotated[
+        NotificationRepository, Depends(provide_notification_repository)
+    ],
+    unit_of_work: Annotated[UnitOfWork, Depends(provide_unit_of_work)],
+    delivery_reader: Annotated[DeliveryReader, Depends(provide_get_delivery_reader)],
+) -> DeleteNotificationHandler:
+    return DeleteNotificationHandler(
+        notification_repository=notification_repository,
+        unit_of_work=unit_of_work,
+        delivery_reader=delivery_reader,
     )

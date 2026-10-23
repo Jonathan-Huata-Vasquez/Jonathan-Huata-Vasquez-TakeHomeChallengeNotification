@@ -4,6 +4,7 @@ from fastapi import Depends
 
 from app.delivery.public import SendDelivery
 from app.notification.application.commands.create_notification import CreateNotificationHandler
+from app.notification.application.commands.delete_notification import DeleteNotificationHandler
 from app.notification.application.commands.edit_notification import EditNotificationHandler
 from app.notification.application.queries.get_notification import GetNotificationHandler
 from app.notification.application.queries.list_notifications import ListNotificationsHandler
@@ -47,4 +48,13 @@ def get_edit_notification_handler() -> EditNotificationHandler:
 
 EditNotificationHandlerDep = Annotated[
     EditNotificationHandler, Depends(get_edit_notification_handler)
+]
+
+
+def get_delete_notification_handler() -> DeleteNotificationHandler:
+    raise NotImplementedError
+
+
+DeleteNotificationHandlerDep = Annotated[
+    DeleteNotificationHandler, Depends(get_delete_notification_handler)
 ]
