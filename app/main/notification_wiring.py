@@ -12,6 +12,7 @@ from app.notification.application.commands.edit_notification import EditNotifica
 from app.notification.application.commands.ports.notification_repository import (
     NotificationRepository,
 )
+from app.notification.application.commands.resend_notification import ResendNotificationHandler
 from app.notification.application.queries.get_notification import GetNotificationHandler
 from app.notification.application.queries.list_notifications import ListNotificationsHandler
 from app.notification.application.queries.ports.notification_reader import NotificationReader
@@ -85,4 +86,15 @@ def provide_delete_notification_handler(
         notification_repository=notification_repository,
         unit_of_work=unit_of_work,
         delivery_reader=delivery_reader,
+    )
+
+
+def provide_resend_notification_handler(
+    notification_repository: Annotated[
+        NotificationRepository, Depends(provide_notification_repository)
+    ],
+    delivery_reader: Annotated[DeliveryReader, Depends(provide_get_delivery_reader)],
+) -> ResendNotificationHandler:
+    return ResendNotificationHandler(
+        delivery_reader=delivery_reader, notification_repository=notification_repository
     )

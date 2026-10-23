@@ -1,6 +1,6 @@
 import uuid
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, status
 
 from app.channels.exceptions import ChannelValidationError
 from app.delivery.public import SendDeliveryCommand
@@ -10,6 +10,7 @@ from app.notification.api.dependencies import (
     EditNotificationHandlerDep,
     GetNotificationHandlerDep,
     ListNotificationsHandlerDep,
+    ResendNotificationHandlerDep,
     SendDeliveryDep,
 )
 from app.notification.api.schemas import (
@@ -20,12 +21,14 @@ from app.notification.api.schemas import (
 from app.notification.application.commands.create_notification import CreateNotificationCommand
 from app.notification.application.commands.delete_notification import DeleteNotificationCommand
 from app.notification.application.commands.edit_notification import EditNotificationCommand
+from app.notification.application.commands.resend_notification import ResendNotificationCommand
 from app.notification.application.queries.get_notification import GetNotificationQuery
 from app.notification.application.queries.list_notifications import ListNotificationsQuery
 from app.notification.domain.entities.notification_version import NotificationVersion
 from app.notification.domain.exceptions import (
     NotificationHasDeliveryInProgressError,
     NotificationNotFoundError,
+    NotificationNotResendableError,
     NotificationUnchangedError,
 )
 from app.shared.security.dependency import CurrentUserIdDep
@@ -150,3 +153,18 @@ async def delete_notification(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except NotificationHasDeliveryInProgressError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.post("/{notification_id}/resends", status_code=status.HTTP_202_ACCEPTED)
+async def resend_notification(
+    user_id: CurrentUserIdDep, notification_id: uuid.UUID, handler: ResendNotificationHandlerDep
+) -> Response:
+    command = ResendNotificationCommand(user_id=user_id, notification_id=notification_id)
+    try:
+        current_version = await handler.handle(command)
+    except NotificationNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except NotificationNotResendableError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+    return Response(status_code=status.HTTP_202_ACCEPTED)

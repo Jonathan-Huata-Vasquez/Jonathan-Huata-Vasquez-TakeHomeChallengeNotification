@@ -22,3 +22,13 @@ class SqlAlchemyDeliveryReader(DeliveryReader):
         )
         row = await self._session.scalar(stmt)
         return bool(row)
+
+    async def get_last_status(self, version_id: uuid.UUID) -> DeliveryStatus | None:
+        stmt = (
+            select(DeliveryModel.status)
+            .where(DeliveryModel.version_id == version_id)
+            .order_by(DeliveryModel.started_at.desc(), DeliveryModel.id.desc())
+            .limit(1)
+        )
+        status = await self._session.scalar(stmt)
+        return status

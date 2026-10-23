@@ -14,6 +14,7 @@ from app.main.notification_wiring import (
     provide_edit_notification_handler,
     provide_get_notification_handler,
     provide_list_notifications_handler,
+    provide_resend_notification_handler,
 )
 from app.main.user_wiring import provide_login_user_handler, provide_register_user_handler
 from app.notification.api.dependencies import (
@@ -22,6 +23,7 @@ from app.notification.api.dependencies import (
     get_edit_notification_handler,
     get_list_notifications_handler,
     get_notification_handler,
+    get_resend_notification_handler,
     get_send_delivery,
 )
 from app.notification.api.router import router as notification_router
@@ -59,4 +61,6 @@ def create_app() -> FastAPI:
     app.dependency_overrides[get_notification_handler] = provide_get_notification_handler
     app.dependency_overrides[get_edit_notification_handler] = provide_edit_notification_handler
     app.dependency_overrides[get_delete_notification_handler] = provide_delete_notification_handler
+    app.dependency_overrides[get_resend_notification_handler] = provide_resend_notification_handler
+    
     return app
