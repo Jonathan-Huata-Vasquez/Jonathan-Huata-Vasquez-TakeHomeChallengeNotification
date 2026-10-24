@@ -23,6 +23,7 @@ dev = [
     "mypy>=2.4.0",
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
+    "python-dotenv>=1.2.4",
     "ruff>=0.16.10",
 ]
 
@@ -119,7 +120,8 @@ allow_indirect_imports = true
 testpaths = ["tests"] #pytest busca tests solo en tests/.
 pythonpath = ["."] #permite hacer from app... desde los tests.
 asyncio_mode = "auto" #las async def test_... corren sin marcarlas una por una.
-asyncio_default_fixture_loop_scope = "function"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
 addopts = [
     "--import-mode=importlib", # los tests no necesitan __init__.py en las carpetas.
     "--strict-markers", # un marcador mal escrito da error en vez de ignorarse. 

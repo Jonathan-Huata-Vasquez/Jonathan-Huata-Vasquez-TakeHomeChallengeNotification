@@ -8,9 +8,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from app.shared.config import get_settings
 from app.shared.database import Base
-from app.user.infrastructure.persistence.sqlalchemy.models import user  # noqa: F401
-from app.notification.infrastructure.persistence.sqlalchemy.models import notification, notification_version
-from app.delivery.infrastructure.persistence.sqlalchemy.models import delivery 
+from app.main import models 
 
 
 # this is the Alembic Config object, which provides
