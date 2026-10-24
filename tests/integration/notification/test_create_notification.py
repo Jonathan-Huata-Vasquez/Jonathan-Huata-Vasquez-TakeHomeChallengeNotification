@@ -3,19 +3,12 @@ from typing import Any
 import pytest
 from httpx import AsyncClient
 
+from tests.integration.notification.helpers import payload
+
 LONG_CONTENT = "x" * 161
 PUSH_TOKEN = "fcm_token_abcdefghijklmnopqrstuvwxyz012345"
 
 
-
-def payload(**overrides: Any) -> dict[str, Any]:
-    base = {
-        "channel": "email",
-        "recipient": "ana@example.com",
-        "title": "Hola",
-        "content": "Contenido",
-    }
-    return {**base, **overrides}
 
 @pytest.mark.parametrize(
     "overrides",
