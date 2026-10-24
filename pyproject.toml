@@ -35,6 +35,7 @@ plugins = ["pydantic.mypy"] #Hace que mypy entienda los modelos de pydantic (con
 warn_unreachable = true #Hace que mypy avise cuando una parte del código nunca puede ejecutarse según los tipos
 pretty = true # ves la línea de código con una flecha ^ marcando el punto exacto, y el mensaje se parte para que no se corte en pantallas angostas. No cambia qué errores se detectan.
 show_error_codes = true #Agrega al final de cada error un código entre corchetes, como [return-value] o [no-untyped-def]
+explicit_package_bases = true
 
 [tool.pydantic-mypy] #afectan a los modelos de pydantic
 init_forbid_extra = true #Prohíbe pasar argumentos que el modelo no declara.

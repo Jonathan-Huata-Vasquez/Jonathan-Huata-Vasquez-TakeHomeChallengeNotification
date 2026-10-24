@@ -54,10 +54,19 @@ async def clean_database() -> None:
     async with engine.begin() as conn:
         await conn.execute(text(f"TRUNCATE TABLE {table_names} CASCADE"))
 
-@pytest_asyncio.fixture
-async def auth_headers(client: AsyncClient) -> dict[str, str]:
-    credentials = {"email": "owner@example.com", "password": "Password123!"}
+async def register_and_login(client: AsyncClient, email: str) -> dict[str, str]:
+    credentials = {"email": email, "password": "Password123!"}
     await client.post("/auth/register", json=credentials)
     response = await client.post("/auth/login", json=credentials)
-    token = response.json()["access_token"]
-    return {"Authorization": f"Bearer {token}"}
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest_asyncio.fixture
+async def auth_headers(client: AsyncClient) -> dict[str, str]:
+    return await register_and_login(client, "owner@example.com")
+
+
+@pytest_asyncio.fixture
+async def other_auth_headers(client: AsyncClient) -> dict[str, str]:
+    return await register_and_login(client, "other@example.com")
+
