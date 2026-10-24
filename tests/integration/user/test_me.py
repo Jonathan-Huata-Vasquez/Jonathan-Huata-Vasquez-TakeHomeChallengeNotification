@@ -10,7 +10,7 @@ async def test_me_returns_current_user_id(client: AsyncClient) -> None:
     response = await client.get("/auth/me", headers=headers)
 
     assert response.status_code == 200
-    assert response.json()["id"] == register.json()["id"]
+    assert response.json()["user_id"] == register.json()["id"]
 
 
 async def test_me_without_token_returns_401(client: AsyncClient) -> None:
