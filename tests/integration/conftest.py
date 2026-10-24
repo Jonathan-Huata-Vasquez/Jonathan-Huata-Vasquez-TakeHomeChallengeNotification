@@ -53,3 +53,11 @@ async def clean_database() -> None:
     table_names = ", ".join(table.name for table in Base.metadata.sorted_tables)
     async with engine.begin() as conn:
         await conn.execute(text(f"TRUNCATE TABLE {table_names} CASCADE"))
+
+@pytest_asyncio.fixture
+async def auth_headers(client: AsyncClient) -> dict[str, str]:
+    credentials = {"email": "owner@example.com", "password": "Password123!"}
+    await client.post("/auth/register", json=credentials)
+    response = await client.post("/auth/login", json=credentials)
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
