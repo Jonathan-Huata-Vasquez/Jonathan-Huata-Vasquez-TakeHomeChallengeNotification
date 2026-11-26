@@ -1,0 +1,28 @@
+# Secrets: passed at runtime with --env-file, never baked into the image.
+# Any .env variant (.env.local, .env.test...) is excluded; only the example stays.
+.env*
+!.env.example
+
+# Local environment and caches
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.import_linter_cache/
+.coverage
+htmlcov/
+
+# Version control and editors
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# Not needed to run the API
+tests/
+docs/
+docker-compose.yml
+Dockerfile
+.dockerignore

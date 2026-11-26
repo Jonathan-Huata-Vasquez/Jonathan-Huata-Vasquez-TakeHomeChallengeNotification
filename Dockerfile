@@ -4,7 +4,7 @@ FROM python:3.13-slim-trixie
 # COPY --from=<imagen> copia archivos de otra imagen. Docker descarga esa imagen, saca los archivos que pedís y los pone en la nuestra. 
 # El resto de esa otra imagen no entra.
 # Installing uv https://docs.astral.sh/uv/guides/integration/docker/#installing-uv
-COPY --from=ghcr.io/astral-sh/uv:0.9.5 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv 0.11.32 /uv /uvx /bin/
 
 #crea la carpeta si no existe, sobre todo fija la carpeta de trabajo para lo que sigue
 WORKDIR /app
@@ -31,4 +31,5 @@ RUN uv sync --locked
 #uv	el programa que se ejecuta
 #run	el subcomando de uv: "ejecutá algo dentro del entorno del proyecto"
 #fastapi run	lo que uv ejecuta: el comando fastapi con el subcomando run
+#al arrancar: uv run encuentra fastapi en el .venv y fastapi run levanta la API en 0.0.0.0:8000
 CMD ["uv","run","fastapi","run"]
