@@ -1,0 +1,34 @@
+FROM python:3.13-slim-trixie
+
+# agrega /bin/uv y /bin/uvx
+# COPY --from=<imagen> copia archivos de otra imagen. Docker descarga esa imagen, saca los archivos que pedís y los pone en la nuestra. 
+# El resto de esa otra imagen no entra.
+# Installing uv https://docs.astral.sh/uv/guides/integration/docker/#installing-uv
+COPY --from=ghcr.io/astral-sh/uv:0.9.5 /uv /uvx /bin/
+
+#crea la carpeta si no existe, sobre todo fija la carpeta de trabajo para lo que sigue
+WORKDIR /app
+
+#COPY <origen> <destino>
+#copiá todo el proyecto a /app dentro de la imagen
+COPY . .
+
+
+# RUN ejecuta un comando mientras se construye la imagen, y guarda lo que ese comando cambió como una capa nueva. Por dentro, Docker hace esto:
+#Arranca un contenedor temporal con la imagen tal como está hasta esa línea.
+#Ejecuta el comando ahí adentro.
+#Guarda los archivos que se crearon, cambiaron o borraron como una capa nueva.
+#Descarta el contenedor temporal.
+# uv sync deja el entorno del proyecto exactamente como dice el lock
+# --locked agrega una verificación: Comprueba que uv.lock coincida con pyproject.toml
+RUN uv sync --locked
+
+# CMD dice qué comando ejecutar cada vez que arranca un contenedor creado a partir de la imagen.
+#No corre al construir: docker build no lo ejecuta, solo lo guarda en la configuración de la imagen. Es la diferencia con RUN.
+#Forma de lista (exec form, ["programa", "arg1", "arg2"]): Docker ejecuta el programa directamente, sin un shell en el medio. 
+#Así, ese proceso es el principal del contenedor y recibe la señal de apagado cuando hacés docker stop, 
+#y puede cerrar ordenadamente: terminar los pedidos en curso y cerrar las conexiones a la base.
+#uv	el programa que se ejecuta
+#run	el subcomando de uv: "ejecutá algo dentro del entorno del proyecto"
+#fastapi run	lo que uv ejecuta: el comando fastapi con el subcomando run
+CMD ["uv","run","fastapi","run"]
