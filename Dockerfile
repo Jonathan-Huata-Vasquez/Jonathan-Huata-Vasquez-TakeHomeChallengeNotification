@@ -6,8 +6,18 @@ FROM python:3.13-slim-trixie
 # Installing uv https://docs.astral.sh/uv/guides/integration/docker/#installing-uv
 COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /uvx /bin/
 
+# le dice a uv que copie los archivos de la caché al .venv
+ENV UV_LINK_MODE=copy
+
 #crea la carpeta si no existe, sobre todo fija la carpeta de trabajo para lo que sigue
 WORKDIR /app
+
+# Dependencies: lock files visible only during this step, uv cache kept between builds
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
+    --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
+    uv sync --locked --no-install-project
+
 
 # copia solo esos dos archivos a /app
 COPY pyproject.toml uv.lock ./
@@ -27,9 +37,9 @@ COPY . .
 #Ejecuta el comando ahí adentro.
 #Guarda los archivos que se crearon, cambiaron o borraron como una capa nueva.
 #Descarta el contenedor temporal.
-# uv sync deja el entorno del proyecto exactamente como dice el lock
-# --locked agrega una verificación: Comprueba que uv.lock coincida con pyproject.toml
-RUN uv sync --locked
+# conecta una carpeta de caché en la ruta donde uv guarda lo que descarga
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv sync --locked
 
 # CMD dice qué comando ejecutar cada vez que arranca un contenedor creado a partir de la imagen.
 #No corre al construir: docker build no lo ejecuta, solo lo guarda en la configuración de la imagen. Es la diferencia con RUN.
