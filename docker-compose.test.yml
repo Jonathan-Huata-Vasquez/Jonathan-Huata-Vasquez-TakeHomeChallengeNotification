@@ -1,3 +1,7 @@
+# Verification stack: a disposable database and the services that check the code
+# against it: the test suite (used by up_test.sh) and the migrations check (used in CI).
+# Credentials and the JWT key are intentionally written here: they only exist
+# inside this throwaway stack and protect nothing.
 services:
   db_test:
     image: postgres:17
@@ -15,16 +19,27 @@ services:
       timeout: 5s
       retries: 10
 
-
   tests:
     build: .
     image: notifications-api
-    command: ["pytest", "-v"]
+    command: ["pytest"]
     environment:
       TEST_DATABASE_URL: postgresql+asyncpg://test:test@db_test:5432/notifications_test
       JWT_SECRET_KEY: test-only-secret-not-used-anywhere-else
     volumes:
       - ./tests:/app/tests:ro
+    depends_on:
+      db_test:
+        condition: service_healthy
+
+  # Only runs when named explicitly (docker compose run migrations ...)
+  migrations:
+    build: .
+    image: notifications-api
+    profiles: ["migrations"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://test:test@db_test:5432/notifications_test
+      JWT_SECRET_KEY: test-only-secret-not-used-anywhere-else
     depends_on:
       db_test:
         condition: service_healthy

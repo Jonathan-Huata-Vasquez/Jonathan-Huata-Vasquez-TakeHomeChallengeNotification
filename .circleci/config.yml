@@ -8,21 +8,21 @@ jobs:
       - checkout
       - run:
           name: Build the image
-          command: docker compose -f docker-compose.test.yml -p notifications-ci build tests
+          command: docker build -t notifications-api .
       - run:
           name: Lint (ruff check)
-          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm --no-deps tests ruff check .
+          command: docker run --rm -v "$PWD/tests:/app/tests:ro" notifications-api ruff check .
       - run:
           name: Formatting (ruff format --check)
-          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm --no-deps tests ruff format --check .
+          command: docker run --rm -v "$PWD/tests:/app/tests:ro" notifications-api ruff format --check .
           when: always
       - run:
           name: Types (mypy)
-          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm --no-deps tests mypy
+          command: docker run --rm -v "$PWD/tests:/app/tests:ro" notifications-api mypy
           when: always
       - run:
           name: Architecture rules (lint-imports)
-          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm --no-deps tests lint-imports
+          command: docker run --rm -v "$PWD/tests:/app/tests:ro" notifications-api lint-imports
           when: always
 
   tests:
@@ -34,8 +34,27 @@ jobs:
           name: Test suite against a disposable database
           command: ./up_test.sh
 
+  migrations:
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run:
+          name: Apply all migrations to an empty database
+          command: docker compose -f docker-compose.test.yml -p notifications-ci run --build --rm migrations alembic upgrade head
+      - run:
+          name: Models and migrations match
+          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm migrations alembic check
+      - run:
+          name: Downgrade everything
+          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm migrations alembic downgrade base
+      - run:
+          name: Upgrade again
+          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm migrations alembic upgrade head
+
 workflows:
   build-and-test:
     jobs:
       - quality
       - tests
+      - migrations
