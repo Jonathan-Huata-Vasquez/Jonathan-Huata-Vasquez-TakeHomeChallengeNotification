@@ -14,6 +14,7 @@ async def test_register_returns_201(client: AsyncClient) -> None:
     assert body["email"] == "ana@example.com"
     assert "password" not in body
 
+
 async def test_register_with_existing_email_returns_409(client: AsyncClient) -> None:
     await client.post(
         "/auth/register", json={"email": "ana@example.com", "password": VALID_PASSWORD}
@@ -24,6 +25,7 @@ async def test_register_with_existing_email_returns_409(client: AsyncClient) -> 
     )
 
     assert response.status_code == 409
+
 
 @pytest.mark.parametrize(
     "payload",

@@ -27,5 +27,3 @@ async def test_login_errors_are_indistinguishable(client: AsyncClient) -> None:
     assert wrong_password.status_code == 401
     assert unknown_email.status_code == 401
     assert wrong_password.json() == unknown_email.json()
-
-

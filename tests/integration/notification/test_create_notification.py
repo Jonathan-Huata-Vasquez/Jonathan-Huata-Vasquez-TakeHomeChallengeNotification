@@ -1,4 +1,3 @@
-
 import pytest
 from httpx import AsyncClient
 
@@ -6,7 +5,6 @@ from tests.integration.notification.helpers import payload
 
 LONG_CONTENT = "x" * 161
 PUSH_TOKEN = "fcm_token_abcdefghijklmnopqrstuvwxyz012345"
-
 
 
 @pytest.mark.parametrize(

@@ -9,9 +9,7 @@ from tests.integration.notification.helpers import create_notification, payload
 # --- Edit ---
 
 
-async def test_edit_creates_new_version(
-    client: AsyncClient, auth_headers: dict[str, str]
-) -> None:
+async def test_edit_creates_new_version(client: AsyncClient, auth_headers: dict[str, str]) -> None:
     notification_id = await create_notification(client, auth_headers)
 
     response = await client.put(
@@ -79,13 +77,13 @@ async def test_delete_hides_the_notification(
     response = await client.delete(f"/notifications/{notification_id}", headers=auth_headers)
 
     assert response.status_code == 204
-    assert (await client.get(f"/notifications/{notification_id}", headers=auth_headers)).status_code == 404
+    assert (
+        await client.get(f"/notifications/{notification_id}", headers=auth_headers)
+    ).status_code == 404
     assert (await client.get("/notifications", headers=auth_headers)).json() == []
 
 
-async def test_delete_twice_returns_404(
-    client: AsyncClient, auth_headers: dict[str, str]
-) -> None:
+async def test_delete_twice_returns_404(client: AsyncClient, auth_headers: dict[str, str]) -> None:
     notification_id = await create_notification(client, auth_headers)
     await client.delete(f"/notifications/{notification_id}", headers=auth_headers)
 

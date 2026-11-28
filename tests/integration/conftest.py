@@ -29,9 +29,9 @@ async def prepare_database() -> AsyncIterator[None]:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
-    
+
     yield
-    
+
     await engine.dispose()
 
 
@@ -54,6 +54,7 @@ async def clean_database() -> None:
     async with engine.begin() as conn:
         await conn.execute(text(f"TRUNCATE TABLE {table_names} CASCADE"))
 
+
 async def register_and_login(client: AsyncClient, email: str) -> dict[str, str]:
     credentials = {"email": email, "password": "Password123!"}
     await client.post("/auth/register", json=credentials)
@@ -69,4 +70,3 @@ async def auth_headers(client: AsyncClient) -> dict[str, str]:
 @pytest_asyncio.fixture
 async def other_auth_headers(client: AsyncClient) -> dict[str, str]:
     return await register_and_login(client, "other@example.com")
-
