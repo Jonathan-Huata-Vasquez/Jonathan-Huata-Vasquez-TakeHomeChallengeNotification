@@ -7,16 +7,8 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Build the API image
-          command: docker build -t notifications-api .
+          name: Test stack config
+          command: docker compose -f docker-compose.test.yml config
       - run:
-          name: List images
-          command: docker image ls
-      - run:
-          name: Inspect the image contents
-          command: docker run --rm notifications-api ls -a /app
-
-workflows:
-  my-workflow:
-    jobs:
-      - hello-job
+          name: Development stack config
+          command: docker compose config
