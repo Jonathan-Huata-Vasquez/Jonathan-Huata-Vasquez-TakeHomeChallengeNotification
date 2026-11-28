@@ -7,11 +7,14 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Test stack config
-          command: docker compose -f docker-compose.test.yml config
+          name: Start the test stack in the background
+          command: docker compose -f docker-compose.test.yml -p notifications-test up --build -d
       - run:
-          name: Development stack config
-          command: docker compose config
+          name: Follow the test output
+          command: docker compose -f docker-compose.test.yml -p notifications-test logs -f tests
+      - run:
+          name: Show how the containers ended
+          command: docker compose -f docker-compose.test.yml -p notifications-test ps -a
 
 workflows:
   my-workflow:
