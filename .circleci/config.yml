@@ -7,10 +7,23 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Lint, formatting, types and architecture rules
-          command: |
-            docker compose -f docker-compose.test.yml -p notifications-ci run --build --rm --no-deps tests \
-              sh -c "ruff check . && ruff format --check . && mypy && lint-imports"
+          name: Build the image
+          command: docker compose -f docker-compose.test.yml -p notifications-ci build tests
+      - run:
+          name: Lint (ruff check)
+          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm --no-deps tests ruff check .
+      - run:
+          name: Formatting (ruff format --check)
+          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm --no-deps tests ruff format --check .
+          when: always
+      - run:
+          name: Types (mypy)
+          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm --no-deps tests mypy
+          when: always
+      - run:
+          name: Architecture rules (lint-imports)
+          command: docker compose -f docker-compose.test.yml -p notifications-ci run --rm --no-deps tests lint-imports
+          when: always
 
   tests:
     machine:
