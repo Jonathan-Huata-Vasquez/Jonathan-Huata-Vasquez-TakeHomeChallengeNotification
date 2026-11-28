@@ -19,4 +19,4 @@ jobs:
 workflows:
   my-workflow:
     jobs:
-      - hello-jobs
+      - hello-job
