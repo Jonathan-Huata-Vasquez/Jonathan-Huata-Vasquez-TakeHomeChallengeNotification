@@ -7,14 +7,8 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Start the test stack in the background
-          command: docker compose -f docker-compose.test.yml -p notifications-test up --build -d
-      - run:
-          name: Follow the test output
-          command: docker compose -f docker-compose.test.yml -p notifications-test logs -f tests
-      - run:
-          name: Show how the containers ended
-          command: docker compose -f docker-compose.test.yml -p notifications-test ps -a
+          name: Test suite against a disposable database
+          command: ./up_test.sh
 
 workflows:
   my-workflow:
