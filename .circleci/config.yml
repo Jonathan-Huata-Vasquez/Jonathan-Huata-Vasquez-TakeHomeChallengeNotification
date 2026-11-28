@@ -6,11 +6,17 @@ jobs:
       image: ubuntu-2404:current
     steps:
       - checkout
-      - run: docker --version
-      - run: docker compose version
-      - run: docker info
+      - run:
+          name: Build the API image
+          command: docker build -t notifications-api .
+      - run:
+          name: List images
+          command: docker image ls
+      - run:
+          name: Inspect the image contents
+          command: docker run --rm notifications-api ls -a /app
 
 workflows:
   my-workflow:
     jobs:
-      - hello-job
+      - hello-jobs
