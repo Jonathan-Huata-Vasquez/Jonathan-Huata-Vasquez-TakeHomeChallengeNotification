@@ -2,8 +2,8 @@ version: 2.1
 
 jobs:
   hello-job:
-    docker:
-      - image: cimg/base:current
+    machine:
+      image: ubuntu-2404:current
     steps:
       - checkout
       - run: docker --version
