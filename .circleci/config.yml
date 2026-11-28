@@ -12,3 +12,8 @@ jobs:
       - run:
           name: Development stack config
           command: docker compose config
+
+workflows:
+  my-workflow:
+    jobs:
+      - hello-job
