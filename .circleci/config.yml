@@ -1,7 +1,18 @@
 version: 2.1
 
 jobs:
-  hello-job:
+  quality:
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run:
+          name: Lint, formatting, types and architecture rules
+          command: |
+            docker compose -f docker-compose.test.yml -p notifications-ci run --build --rm --no-deps tests \
+              sh -c "ruff check . && ruff format --check . && mypy && lint-imports"
+
+  tests:
     machine:
       image: ubuntu-2404:current
     steps:
@@ -11,6 +22,7 @@ jobs:
           command: ./up_test.sh
 
 workflows:
-  my-workflow:
+  build-and-test:
     jobs:
-      - hello-job
+      - quality
+      - tests
