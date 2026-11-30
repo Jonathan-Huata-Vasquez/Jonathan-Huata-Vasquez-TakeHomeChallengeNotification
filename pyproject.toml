@@ -132,7 +132,8 @@ addopts = [
 [tool.fastapi]
 entrypoint="app.main.asgi:app"
 
-
+[tool.coverage.run]
+relative_files = true
 
 
 
