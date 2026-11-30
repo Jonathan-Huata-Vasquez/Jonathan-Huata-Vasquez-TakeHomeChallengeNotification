@@ -1,6 +1,8 @@
 # API de notificaciones
 [![CircleCI](https://dl.circleci.com/status-badge/img/gh/Jonathan-Huata-Vasquez/Jonathan-Huata-Vasquez-TakeHomeChallengeNotification/tree/master.svg?style=svg&circle-token=CCIPRJ_C2UNgzGrcQSyMxAjPcWBMp_b7811ea4425aef15836f12360fe6293b9020323a)](https://dl.circleci.com/status-badge/redirect/gh/Jonathan-Huata-Vasquez/Jonathan-Huata-Vasquez-TakeHomeChallengeNotification/tree/master)
 
+[![Coverage Status](https://coveralls.io/repos/github/Jonathan-Huata-Vasquez/Jonathan-Huata-Vasquez-TakeHomeChallengeNotification/badge.svg)](https://coveralls.io/github/Jonathan-Huata-Vasquez/Jonathan-Huata-Vasquez-TakeHomeChallengeNotification)
+
 API REST para que usuarios registrados creen, editen, eliminen, consulten y reenvíen sus propias notificaciones por **Email, SMS o Push**, con las validaciones propias de cada canal.
 
 El envío al proveedor se simula y corre en segundo plano después de guardar la notificación; cada intento queda registrado con su estado (en curso, exitoso o fallido), y los fallidos se pueden reenviar. Todo se levanta con Docker, sin instalar Python en la máquina.
@@ -48,7 +50,7 @@ chmod +x up_test.sh   # solo la primera vez
 ./up_test.sh
 ```
 
-Corre todas las pruebas (unitarias y de integración contra la API completa) dentro de contenedores, con una base de datos propia que se crea vacía y se borra al terminar. No afecta a la base de desarrollo. El script termina con el código de salida de `pytest`: `0` si todas pasaron.
+Corre todas las pruebas (unitarias y de integración contra la API completa) dentro de contenedores, con una base de datos propia que se crea vacía y se borra al terminar. No afecta a la base de desarrollo. Al final muestra la cobertura por archivo y deja los reportes en `test-results/`: `junit.xml` con el resultado de cada prueba y `coverage.xml` con la cobertura. El script termina con el código de salida de `pytest`: `0` si todas pasaron.
 
 ## Áreas a mejorar
 
