@@ -1,5 +1,8 @@
 version: 2.1
 
+orbs:
+  coveralls: coveralls/coveralls@2.2.6
+
 jobs:
   quality:
     machine:
@@ -35,6 +38,9 @@ jobs:
           command: ./up_test.sh
       - store_test_results:
           path: test-results
+      - coveralls/upload:
+          coverage_file: test-results/coverage.xml
+          coverage_format: cobertura
 
   migrations:
     machine:
