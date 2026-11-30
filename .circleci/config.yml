@@ -41,6 +41,7 @@ jobs:
       - coveralls/upload:
           coverage_file: test-results/coverage.xml
           coverage_format: cobertura
+          base_path: app
 
   migrations:
     machine:
