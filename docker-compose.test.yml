@@ -22,12 +22,13 @@ services:
   tests:
     build: .
     image: notifications-api
-    command: ["pytest"]
+    command: ["pytest", "--junitxml=test-results/junit.xml"]
     environment:
       TEST_DATABASE_URL: postgresql+asyncpg://test:test@db_test:5432/notifications_test
       JWT_SECRET_KEY: test-only-secret-not-used-anywhere-else
     volumes:
       - ./tests:/app/tests:ro
+      - ./test-results:/app/test-results
     depends_on:
       db_test:
         condition: service_healthy

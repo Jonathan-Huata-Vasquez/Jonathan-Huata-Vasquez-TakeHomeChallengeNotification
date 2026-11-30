@@ -26,3 +26,4 @@ docs/
 docker-compose.yml
 Dockerfile
 .dockerignore
+test-results/

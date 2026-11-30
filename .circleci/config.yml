@@ -33,6 +33,9 @@ jobs:
       - run:
           name: Test suite against a disposable database
           command: ./up_test.sh
+            - store_test_results:
+      - store_test_results:
+          path: test-results
 
   migrations:
     machine:
