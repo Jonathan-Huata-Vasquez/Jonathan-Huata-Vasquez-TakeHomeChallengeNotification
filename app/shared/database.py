@@ -13,7 +13,7 @@ from sqlalchemy.orm import DeclarativeBase
 from app.shared.config import get_settings
 from app.shared.unit_of_work import UnitOfWork
 
-engine = create_async_engine(get_settings().database_url, echo=True)
+engine = create_async_engine(get_settings().database_url, echo=get_settings().database_echo)
 
 async_session = async_sessionmaker(engine, expire_on_commit=False)
 
